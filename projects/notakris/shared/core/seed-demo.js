@@ -17,6 +17,9 @@
         sk_no: 'AHU-00123.AH.02.01.Tahun 2017', wilayah: 'Kota Surabaya', address: 'Jl. Raya Darmo No. 88', city: 'Surabaya', phone: '(031) 567-8899',
         email: 'kantor@notarisanindya.id', npwp: '09.876.543.2-614.000', bank_name: 'BCA', bank_acc: '088 1234 5678', bank_holder: 'Anindya Prameswari', va_no: '3901 0812 3456 7890' }
     });
+    DB.run("UPDATE bank_accounts SET bank_name='BCA', holder='Anindya Prameswari', branch='KCU Darmo' WHERE kind='operasional'");
+    DB.run("UPDATE bank_accounts SET bank_name='Bank Mandiri', holder='Anindya Prameswari (Rekening Titipan Klien)', branch='KC Basuki Rahmat' WHERE kind='titipan'");
+    DB.run("UPDATE accounts SET name='Bank operasional — BCA 088 1234 5678' WHERE code='1-1200'"); DB.run("UPDATE accounts SET name='Bank titipan klien — Mandiri 142 0045 1234 0451' WHERE code='1-1300'");
 
     // ---------- users (PIN demo shown on login screen) ----------
     const U = {};
@@ -31,6 +34,8 @@
           pin_hash: NK.auth.hashPin(pin), capacity: cap, color, joined, screened_date: joined, confidentiality_signed: 1,
           base_salary: base, allowance: allow, created_at: now, perm_override: k === 'dewi' ? '{"biaya":true}' : '{}' });
       });
+    [['dewi', 'K/1', '3578014403850006'], ['rina', 'TK/0', '3578025507930002'], ['fajar', 'K/0', '3578031109960004'], ['siska', 'TK/0', '3578046202980001'], ['bagus', 'K/2', '3578050101990003']]
+      .forEach(([k, ptkp, nik]) => DB.run('UPDATE users SET ptkp=?, nik=? WHERE id=?', [ptkp, nik, U[k]]));
     DB.setSetting('demo_pins', JSON.stringify({ Anindya: '1234', Dewi: '1111', Rina: '2222', Fajar: '3333', Siska: '4444', Bagus: '5555' }));
 
     // ---------- clients ----------
@@ -57,6 +62,12 @@
     corp('tekno', 'PT Teknologi Rungkut Mandiri', 'Dimas Prakoso (Direktur)', 'dimas@tekrungkut.id', { business_field: 'Perangkat lunak', address: 'Jl. Rungkut Industri No. 12' });
     corp('griya', 'PT Griya Pakuwon Sejahtera', 'Lanny Halim (Direktur)', 'griya@pakuwonsejahtera.id', { business_field: 'Real estat', address: 'Jl. Bukit Darmo Boulevard No. 1' });
 
+    cl('wati', { kind: 'perorangan', name: 'Wati Lestari', nik: '3578064105820002', birth_place: 'Gresik', birth_date: '1982-05-01', gender: 'P', address: 'Jl. Tambak Rejo No. 32', phone: '0813-3030-6060', email: 'wati.lestari@mail.id', occupation: 'Wiraswasta', purpose: 'Sekutu komanditer CV Sumber Rejeki' });
+    cl('sari', { kind: 'perorangan', name: 'Sari Wulandari', nik: '3578035012900004', birth_place: 'Surabaya', birth_date: '1990-12-10', gender: 'P', address: 'Jl. Manyar Kertoarjo No. 7', phone: '0812-7777-1212', email: 'sari.dapur@mail.id', occupation: 'Wiraswasta (katering)', purpose: 'PT Perorangan usaha katering' });
+    cl('rahmat', { kind: 'perorangan', name: 'Rahmat Hidayat', nik: '3578041708870005', birth_place: 'Sidoarjo', birth_date: '1987-08-17', gender: 'L', address: 'Jl. Ngagel Rejo No. 19', phone: '0857-1111-2323', email: 'rahmat.bengkel@mail.id', occupation: 'Wiraswasta (bengkel)', purpose: 'Pendirian PT Perorangan' });
+    cl('hendro', { kind: 'perorangan', name: 'Hendro Wijaya, S.E., Ak.', nik: '3578011010800006', birth_place: 'Malang', birth_date: '1980-10-10', gender: 'L', address: 'Jl. Dharmahusada No. 55', phone: '0811-3434-5656', email: 'hendro@wsrekan.id', occupation: 'Akuntan', purpose: 'Pendirian Firma konsultan' });
+    cl('lukas', { kind: 'perorangan', name: 'Lukas Santoso, S.E.', nik: '3578012203830007', birth_place: 'Surabaya', birth_date: '1983-03-22', gender: 'L', address: 'Jl. Kertajaya Indah No. 8', phone: '0811-3434-7878', email: 'lukas@wsrekan.id', occupation: 'Konsultan pajak', purpose: 'Pendirian Firma konsultan' });
+
     // ---------- companies (PT compliance register) ----------
     const CO = {};
     const co = (k, clientKey, name, o) => (CO[k] = ins('companies', Object.assign({ client_id: C[clientKey], name, form: 'PT', fy_end: '12-31', kbli_version: '2025', created_at: now }, o)));
@@ -71,10 +82,20 @@
     co('delta', 'delta', 'PT Delta Medika Sidoarjo', { director: 'dr. Arief Rahman', director_email: 'arief@deltamedika.id', founded_date: '2017-09-05', kbli_version: '2020', kbli_codes: '86103', modal_dasar: 3000000000, modal_disetor: 750000000 });
     co('arunika', 'kevin', 'PT Arunika Kreatif Digital', { director: 'Kevin Lazuardi', director_email: 'kevin.lazuardi@arunika.id', founded_date: d(-3), kbli_codes: '62011, 73100', modal_dasar: 1000000000, modal_disetor: 250000000, notes: 'Baru didirikan; laporan tahunan pertama tahun depan' });
 
+    const det = (o) => JSON.stringify(o);
+    co('cvsr', 'sugeng', 'CV Sumber Rejeki', { form: 'CV', director: 'Sugeng Riyadi', kbli_codes: '46311, 47211', address: 'Jl. Tambak Rejo No. 30, Surabaya', notes: 'Dalam proses pendirian',
+      details: det({ kedudukan: 'Kota Surabaya', kegiatan: ['Perdagangan besar beras dan palawija', 'Perdagangan eceran beras'], anggota: [{ client_id: C.sugeng, nama: 'Sugeng Riyadi', nik: '3578062211770003', peran: 'aktif', jabatan: 'sekutu pengurus', inbreng: 150000000 }, { client_id: C.wati, nama: 'Wati Lestari', nik: '3578064105820002', peran: 'komanditer', inbreng: 100000000 }] }) });
+    co('dapur', 'sari', 'PT Dapur Sari Rasa', { form: 'PT Perorangan', director: 'Sari Wulandari', director_email: 'sari.dapur@mail.id', founded_date: FY + '-03-10', kbli_codes: '56210', modal_dasar: 50000000, modal_disetor: 50000000, address: 'Jl. Manyar Kertoarjo No. 7, Surabaya',
+      notes: 'PT Perorangan — laporan keuangan tahunan via SABH', details: det({ kedudukan: 'Kota Surabaya', kegiatan: ['Jasa boga untuk suatu event tertentu'], kategori: 'Usaha Mikro', anggota: [{ client_id: C.sari, nama: 'Sari Wulandari', nik: '3578035012900004' }] }) });
+    co('bengkel', 'rahmat', 'PT Bengkel Rahmat Jaya', { form: 'PT Perorangan', director: 'Rahmat Hidayat', kbli_codes: '45201', modal_dasar: 200000000, modal_disetor: 100000000, address: 'Jl. Ngagel Rejo No. 19, Surabaya', notes: 'Dalam proses pendirian',
+      details: det({ kedudukan: 'Kota Surabaya', kegiatan: ['Reparasi mobil'], kategori: 'Usaha Mikro', anggota: [{ client_id: C.rahmat, nama: 'Rahmat Hidayat', nik: '3578041708870005' }] }) });
+    co('wsr', 'hendro', 'Firma Wijaya Santoso & Rekan', { form: 'Firma', director: 'Hendro Wijaya, S.E., Ak.', kbli_codes: '69201, 70209', address: 'Jl. Dharmahusada No. 55, Surabaya', notes: 'Dalam proses pendirian',
+      details: det({ kedudukan: 'Kota Surabaya', kegiatan: ['Jasa akuntansi dan pembukuan', 'Konsultasi manajemen'], anggota: [{ client_id: C.hendro, nama: 'Hendro Wijaya, S.E., Ak.', jabatan: 'sekutu pengurus', inbreng: 100000000 }, { client_id: C.lukas, nama: 'Lukas Santoso, S.E.', jabatan: 'sekutu', inbreng: 100000000 }] }) });
     const bo = (k, name, pct, flags) => ins('beneficial_owners', Object.assign({ company_id: CO[k], name, ownership_pct: pct, control_basis: 'Kepemilikan saham > 25%', doc_poa: 1, doc_statement: 1, doc_consent: 1, consent_uploaded_sabh: 1, updated_at: d(-60) }, flags || {}));
     bo('rkd', 'Hendra Wijaya', 70); bo('kencana', 'Ratna Kusuma', 55); bo('mitra', 'Agus Salim', 40, { doc_consent: 0, consent_uploaded_sabh: 0 });
     bo('batik', 'Siti Aminah', 60); bo('garam', 'Moh. Fauzi', 51, { doc_poa: 0 }); bo('sinar', 'Yohanes Tanoto', 65); bo('tekno', 'Dimas Prakoso', 80);
-    bo('griya', 'Lanny Halim', 45, { control_basis: 'Pengendali (menunjuk direksi)', updated_at: d(-400) }); bo('delta', 'dr. Arief Rahman', 52); bo('arunika', 'Kevin Lazuardi', 60, { updated_at: d(-3) });
+    bo('griya', 'Lanny Halim', 45, { control_basis: 'Pengendali (menunjuk direksi)', updated_at: d(-400) }); bo('delta', 'dr. Arief Rahman', 52); bo('arunika', 'Kevin Lazuardi', 60, { updated_at: d(-3) }); bo('dapur', 'Sari Wulandari', 100, { control_basis: 'Pendiri tunggal PT Perorangan' });
+    bo('cvsr', 'Sugeng Riyadi', 60, { doc_consent: 0, consent_uploaded_sabh: 0, control_basis: 'Sekutu aktif — pengendali' }); bo('wsr', 'Hendro Wijaya, S.E., Ak.', 50, { doc_poa: 0, doc_statement: 0, doc_consent: 0, consent_uploaded_sabh: 0 }); bo('wsr', 'Lukas Santoso, S.E.', 50, { doc_poa: 0, doc_statement: 0, doc_consent: 0, consent_uploaded_sabh: 0 });
 
     const ar = (k, o) => ins('annual_reports', Object.assign({ company_id: CO[k], fiscal_year: FY }, o));
     ar('sinar', { rups_date: FY + 1 + '-06-12', deed_date: FY + 1 + '-06-12', sabh_date: FY + 1 + '-07-02', status: 'dilaporkan' });
@@ -83,7 +104,7 @@
     ar('delta', { rups_date: FY + 1 + '-06-18', deed_date: FY + 1 + '-06-18', sabh_date: FY + 1 + '-07-01', status: 'dilaporkan' });
     ar('rkd', { rups_date: d(-19), deed_date: d(-19), status: 'akta' });
     ar('kencana', { rups_date: d(5), status: 'dijadwalkan' });
-    ar('mitra', { status: 'belum' }); ar('batik', { status: 'belum' }); ar('garam', { status: 'belum' });
+    ar('mitra', { status: 'belum' }); ar('batik', { status: 'belum' }); ar('garam', { status: 'belum' }); ar('dapur', { status: 'belum' });
 
     // ---------- jobs ----------
     const svc = {}; DB.all('SELECT id,code,steps,checklist,category FROM services').forEach((s) => (svc[s.code] = s));
@@ -103,7 +124,9 @@
     job('arunika', 'PT-DIRI', 'Pendirian PT', 'PT Arunika Kreatif Digital', 'kevin', 'rina', 'instansi', d(4), { company: 'arunika', created: d(-7), stepsDone: 3, eta: d(4), value: 6080000,
       checkDone: [0, 1, 2, 3, 4, 5], extraChecklist: [['KTP pemegang saham — Andre Gunawan', 1, 1, 1]] });
     job('kencana', 'PT-RUPST', 'Akta RUPS Tahunan', 'PT Kencana Agro Lestari', 'kencana', 'dewi', 'draft', d(5), { company: 'kencana', stepsDone: 1, checkDone: [0, 1], value: 2500000 });
-    job('cv', 'CV', 'Pendirian CV', 'CV Sumber Rejeki', 'sugeng', 'rina', 'draft', d(9), { stepsDone: 1, checkDone: [0, 1, 2], value: 2500000 });
+    job('cv', 'CV', 'Pendirian CV', 'CV Sumber Rejeki', 'sugeng', 'rina', 'draft', d(9), { company: 'cvsr', stepsDone: 1, checkDone: [0, 1, 2], value: 2500000 });
+    job('firma', 'FIRMA', 'Pendirian Firma', 'Firma Wijaya Santoso & Rekan', 'hendro', 'dewi', 'draft', d(12), { company: 'wsr', created: d(-2), stepsDone: 0, checkDone: [0], value: 2500000 });
+    job('bengkel', 'PT-PRG', 'Pendirian PT Perorangan', 'PT Bengkel Rahmat Jaya', 'rahmat', 'bagus', 'instansi', d(3), { company: 'bengkel', created: d(-4), stepsDone: 2, checkDone: [0, 1, 2, 3, 4], value: 1500000 });
     job('batik', 'PT-RUPST', 'Akta RUPS Tahunan', 'PT Batik Kenjeran Abadi', 'batik', null, 'draft', d(13), { company: 'batik', created: d(-2), stepsDone: 0, checkDone: [], value: 2500000 });
     job('mitra', 'PT-RUPST', 'Akta RUPS Tahunan', 'PT Mitra Logistik Perak · BO belum lengkap', 'mitra', null, 'draft', d(14), { company: 'mitra', created: d(-2), stepsDone: 0, checkDone: [], value: 2500000 });
     job('apht', 'APHT', 'APHT — Bank Jatim', 'a.n. Budi Santoso', 'jatim', 'fajar', 'ttd', d(1), { stepsDone: 1, value: 3550000 });
@@ -146,8 +169,12 @@
     deed('waarmerking', dd(12), 'Waarmerking perjanjian sewa', ['Dimas Prakoso']);
     { const rd = DB.get('SELECT id,deed_date FROM deeds WHERE nature LIKE ? ORDER BY id DESC LIMIT 1', ['Pernyataan Keputusan RUPS%']);
       DB.run('UPDATE annual_reports SET deed_id=?, deed_date=?, rups_date=? WHERE company_id=?', [rd.id, rd.deed_date, rd.deed_date, CO.rkd]); }
+    // AHU preparation for PT Arunika — one field typed differently in AHU (demo of mismatch detection)
+    { const ad = DB.get('SELECT number, deed_date FROM deeds WHERE job_id=?', [J.arunika]);
+      const base = { nama: 'PT Arunika Kreatif Digital', no_akta: ad.number, tgl_akta: ad.deed_date, notaris: 'Anindya Prameswari, S.H., M.Kn.', kedudukan: 'Kota Surabaya', alamat: 'Jl. Raya Darmo Permai III No. 21, Surabaya', kbli: '62011, 73100', modal_dasar: 1000000000, modal_ditempatkan: 250000000, modal_disetor: 250000000, nominal_saham: 1000000, jumlah_saham: 250, direktur: 'Kevin Lazuardi', komisaris: 'Melinda Saraswati', pemegang_saham: 'Kevin Lazuardi: 150; Melinda Saraswati: 60; Andre Gunawan: 40', pemilik_manfaat: 'Kevin Lazuardi: 60%' };
+      ins('ahu_prep', { job_id: J.arunika, deed_data: JSON.stringify(base), entry_data: JSON.stringify(Object.assign({}, base, { modal_ditempatkan: 205000000 })), status: 'draft' }); }
     // older archive (received protocol)
-    ins('archive', { number: '1203', deed_date: '2004-11-05', nature: 'Jual beli (protokol H. Soedarto)', parties: 'Soetomo, Gunadi', cabinet: 'Ruang B', box: 'Rak 4 · Boks S-112', folder: '-', source_protocol: 'Notaris (alm.) H. Soedarto' });
+    ins('archive', { number: '1203', deed_date: '1999-11-05', nature: 'Jual beli (protokol H. Soedarto)', parties: 'Soetomo, Gunadi', cabinet: 'Ruang B', box: 'Rak 4 · Boks S-112', folder: '-', source_protocol: 'Notaris (alm.) H. Soedarto' });
     ins('archive', { number: '88', deed_date: '2016-07-22', nature: 'Wasiat', parties: 'Hartini', cabinet: 'Lemari 2 (brankas)', box: 'Boks 30', folder: 'Map 88', source_protocol: 'Protokol sendiri' });
 
     // ---------- calendar ----------
@@ -178,6 +205,15 @@
     ins('leaves', { user_id: U.dewi, start_date: d(-40), end_date: d(-38), kind: 'Cuti tahunan', status: 'disetujui', decided_by: U.notaris, decided_at: d(-45), created_at: d(-46) });
     [['dewi', '07:52', 'hadir'], ['rina', '08:03', 'hadir'], ['fajar', '07:58', 'hadir'], ['siska', '07:45', 'izin', 'Izin setengah hari'], ['bagus', '08:10', 'dinas', 'Dinas luar — BPN']]
       .forEach(([k, t, st, note]) => ins('attendance', { user_id: U[k], date: T, check_in: t, status: st, note: note || null }));
+    // attendance history: previous 20 working days
+    { let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      for (let i = 1, n = 0; n < 20 && i < 40; i++) { const day = d(-i); const wd = F.parse(day).getDay(); if (wd === 0 || wd === 6) continue; n++;
+        ['dewi', 'rina', 'fajar', 'siska', 'bagus'].forEach((k) => {
+          const onLeave = k === 'dewi' && i >= 38 && i <= 40; if (onLeave) return;
+          const r = rnd(); const mins = 40 + Math.floor(rnd() * 40); const late = r > 0.9;
+          const ci = late ? '08:' + F.pad(16 + Math.floor(rnd() * 20)) : '07:' + F.pad(Math.min(59, mins));
+          ins('attendance', { user_id: U[k], date: day, check_in: r < 0.03 ? null : ci, check_out: r < 0.03 ? null : '16:' + F.pad(Math.floor(rnd() * 50)), status: r < 0.03 ? 'sakit' : late ? 'terlambat' : k === 'bagus' && r < 0.25 ? 'dinas' : 'hadir', note: null });
+        }); } }
     ['dewi', 'rina', 'fajar'].forEach((k) => ins('trainings', { user_id: U[k], date: d(-220), topic: 'Penerapan PMPJ bagi Notaris (Permenkum 10/2026)', kind: 'pmpj', provider: 'Pengwil INI Jawa Timur' }));
 
     // ---------- portal messages ----------
@@ -187,6 +223,23 @@
     msg('kevin', 'klien', 'Siap, saya unggah hari ini.', 0);
     msg('kencana', 'klien', 'Untuk RUPS nanti, apakah semua pemegang saham harus hadir? Salah satunya sedang di Medan.', 0);
 
+    // ---------- vendors & partner services ----------
+    const V = {};
+    [['sinar', 'CV Sinar Kertas Surabaya', 'Jl. Kapasan No. 61, Surabaya'], ['gram', 'Toko Buku Gramedia Surabaya', 'Jl. Basuki Rahmat No. 95, Surabaya'],
+     ['arsip', 'PT Arsip Digital Nusantara', 'Jl. Ngagel Jaya Selatan No. 12, Surabaya'], ['surya', 'Elektronika Surya Jaya', 'Jl. Tunjungan No. 44, Surabaya'], ['mebel', 'CV Mebel Jati Rungkut', 'Jl. Rungkut Industri No. 3, Surabaya']]
+      .forEach(([k, name, address]) => (V[k] = ins('vendors', { name, address, phone: '(031) 5' + (100000 + Object.keys(V).length * 12345), category: { sinar: 'ATK & cetak', gram: 'ATK & cetak', arsip: 'Pindai & arsip', surya: 'Peralatan & elektronik', mebel: 'Mebel' }[k] })));
+    // website / hosting / virtual office vendors (fictional) — some are partners whose services are resold to clients
+    V.host = ins('vendors', { name: 'PT Awan Hosting Nusantara', category: 'Website & domain/hosting', website: 'awanhosting.example', address: 'Jl. Kertajaya No. 120, Surabaya', phone: '(031) 599-1200', email: 'billing@awanhosting.example', renewal_date: d(19), renewal_note: 'Hosting & domain notarisanindya.id (1 tahun)', notes: 'Hosting situs kantor & email' });
+    V.web = ins('vendors', { name: 'CV Kreasi Web Surya', category: 'Website & domain/hosting', website: 'kreasiweb.example', address: 'Jl. Klampis Jaya No. 21, Surabaya', phone: '0812-3100-4545', email: 'halo@kreasiweb.example', is_partner: 1, notes: 'Mitra pembuatan website untuk klien PT baru' });
+    V.vo = ins('vendors', { name: 'PT Ruang Usaha Virtual Surabaya', category: 'Virtual office / domisili', website: 'ruangusaha.example', address: 'Gedung Graha Niaga Lt. 5, Jl. Basuki Rahmat No. 109, Surabaya', phone: '(031) 545-8800', email: 'mitra@ruangusaha.example', is_partner: 1, renewal_date: d(75), renewal_note: 'Ruang rapat cadangan (paket 1 tahun)', notes: 'Mitra virtual office & alamat domisili untuk klien' });
+    V.vo2 = ins('vendors', { name: 'Kantor Bersama Darmo Hub', category: 'Virtual office / domisili', website: 'darmohub.example', address: 'Jl. Raya Darmo No. 120, Surabaya', phone: '(031) 567-1010', is_partner: 1, notes: 'Alternatif virtual office, harga lebih hemat' });
+    const PS = {};
+    [['vo1', 'vo', 'Virtual office + surat keterangan domisili', '1 tahun', 4500000, 3500000, 'Alamat usaha, resepsionis & penerimaan surat, ruang rapat 8 jam/bulan'],
+     ['vo6', 'vo', 'Virtual office', '6 bulan', 2750000, 2100000, 'Alamat usaha & penerimaan surat'],
+     ['vo2', 'vo2', 'Virtual office hemat', '1 tahun', 3200000, 2500000, 'Alamat usaha & penerimaan surat'],
+     ['web', 'web', 'Website company profile + domain .co.id', '1 tahun', 6000000, 4200000, '5 halaman, domain & hosting tahun pertama'],
+     ['mail', 'web', 'Email bisnis 5 akun', '1 tahun', 1200000, 850000, 'Email @namaperusahaan']]
+      .forEach(([k, v, name, unit, price, cost, desc]) => (PS[k] = ins('partner_services', { vendor_id: V[v], name, unit, price, cost, description: desc, account_code: '4-3000', active: 1 })));
     // ---------- sales ----------
     const quo = (cKey, title, date, valid, status, items, o) => {
       const id = ins('quotations', Object.assign({ no: NK.num.next('QUO', date).no, date, client_id: C[cKey], title, valid_until: valid, status, created_at: now }, o || {}));
@@ -223,6 +276,8 @@
     const iWasiat = inv('hartini', 'wasiat', d(-9), d(5), [['Honorarium akta wasiat', 1, 1500000, H]]);
     const iYudi = inv('yudi', 'ajbyudi', d(-9), d(-2), [['Honorarium PPAT — AJB', 1, 13500000, P], ['BPHTB (titipan, disetor ke Bapenda)', 1, 62500000, TP], ['PPh final penjual (titipan)', 1, 33750000, TP]]);
     const iLeg = inv('sinar', 'leg', d(-7), d(7), [['Legalisasi 14 dokumen', 14, 100000, '4-4000']]);
+    { const iw = inv('rkd', null, d(-2), d(12), [['Website company profile + domain .co.id (1 tahun)', 1, 6000000, '4-3000'], ['Email bisnis 5 akun (1 tahun)', 1, 1200000, '4-3000']]);
+      DB.run("UPDATE invoice_items SET partner_service_id=? WHERE invoice_id=? AND description LIKE 'Website%'", [PS.web, iw]); DB.run("UPDATE invoice_items SET partner_service_id=? WHERE invoice_id=? AND description LIKE 'Email%'", [PS.mail, iw]); }
     const iKevin = inv('kevin', 'arunika', d(-1), d(13), [['Honorarium akta pendirian PT', 1, 4500000, H], ['PNBP pengesahan & pengumuman (titipan)', 1, 1580000, TN]]);
     // payments in date order (receipt numbers follow dates)
     pay(iJatimOld, d(-13), 6850000, 'Transfer', 'jatim', 'APHT & SKMHT');
@@ -236,10 +291,6 @@
     DB.run("UPDATE quotations SET invoice_id=? WHERE title='Akta wasiat'", [iWasiat]);
 
     // ---------- purchasing ----------
-    const V = {};
-    [['sinar', 'CV Sinar Kertas Surabaya', 'Jl. Kapasan No. 61, Surabaya'], ['gram', 'Toko Buku Gramedia Surabaya', 'Jl. Basuki Rahmat No. 95, Surabaya'],
-     ['arsip', 'PT Arsip Digital Nusantara', 'Jl. Ngagel Jaya Selatan No. 12, Surabaya'], ['surya', 'Elektronika Surya Jaya', 'Jl. Tunjungan No. 44, Surabaya'], ['mebel', 'CV Mebel Jati Rungkut', 'Jl. Rungkut Industri No. 3, Surabaya']]
-      .forEach(([k, name, address]) => (V[k] = ins('vendors', { name, address, phone: '(031) 5' + (100000 + Object.keys(V).length * 12345) })));
     const po = (vKey, date, status, items, acc, o) => {
       const id = ins('purchase_orders', Object.assign({ no: NK.num.next('PO', date).no, date, vendor_id: V[vKey], status, expense_account: acc || '5-4000', created_by: U.siska, created_at: now }, o || {}));
       items.forEach(([desc, qty, price]) => ins('po_items', { po_id: id, description: desc, qty, price }));
@@ -255,6 +306,9 @@
     po('sinar', T, 'menunggu', [['Kertas akta (blanko minuta) A3, per rim', 10, 285000], ['Map arsip protokol tebal', 200, 7500]], '5-4000');
 
     // ---------- accounting history ----------
+    const pph = {}; ['dewi', 'rina', 'fajar', 'siska', 'bagus'].forEach((k) => { const u = DB.get('SELECT * FROM users WHERE id=?', [U[k]]); pph[k] = NK.pay.pph21(u.base_salary + u.allowance, u.ptkp); });
+    const pphTotal = Object.values(pph).reduce((a, b) => a + b, 0);
+    const grossTotal = DB.val("SELECT SUM(base_salary+allowance) FROM users WHERE role<>'notaris'");
     // Opening balance 6 months back, then monthly summary entries up to last month.
     const curM = T.slice(0, 7);
     const openDate = F.addMonths(curM + '-01', -6);
@@ -272,16 +326,15 @@
       const lines = [{ account: '5-2000', debit: 8500000 }, { account: '1-1500', credit: 8500000 },
         { account: '5-3000', debit: 2100000 }, { account: '5-4000', debit: 2900000 + (k2 % 5) * 100000 }, { account: '5-5000', debit: 1500000 }, { account: '5-6000', debit: 2300000 },
         { account: '5-8000', debit: 700000 }, { account: '5-7000', debit: 1250000 }, { account: '1-2900', credit: 1250000 }, { account: '3-2000', debit: 9500000 }];
-      if (!isLast) lines.push({ account: '5-1000', debit: 28000000 }, { account: '2-1400', credit: 2150000 }, { account: '1-1200', credit: 25850000 });
+      if (!isLast) lines.push({ account: '5-1000', debit: grossTotal }, { account: '2-1400', credit: pphTotal }, { account: '1-1200', credit: grossTotal - pphTotal });
       const cashOut = lines.filter((l) => ['5-3000', '5-4000', '5-5000', '5-6000', '5-8000', '3-2000'].includes(l.account)).reduce((s, l) => s + l.debit, 0);
       lines.push({ account: '1-1200', credit: cashOut });
       NK.acc.post({ date: end, ref: 'RINGKASAN ' + ym, description: 'Ringkasan beban & prive ' + F.bulanTahun(ym) + ' (data demo)', source: 'ringkasan', lines });
-      if (!isLast) NK.acc.post({ date: F.addDays(end, 15 - 31 + 31), ref: 'PPh21 ' + ym, description: 'Setor PPh 21 masa ' + F.bulanTahun(ym), source: 'pajak', lines: [{ account: '2-1400', debit: 2150000 }, { account: '1-1200', credit: 2150000 }] });
+      if (!isLast) NK.acc.post({ date: F.addDays(end, 15 - 31 + 31), ref: 'PPh21 ' + ym, description: 'Setor PPh 21 masa ' + F.bulanTahun(ym), source: 'pajak', lines: [{ account: '2-1400', debit: pphTotal }, { account: '1-1200', credit: pphTotal }] });
     }
     // last month payroll through the payroll module
     const lastM = F.addMonths(curM + '-01', -1).slice(0, 7);
     const run = ins('payroll_runs', { period: lastM, status: 'draft' });
-    const pph = { dewi: 700000, rina: 450000, fajar: 400000, siska: 350000, bagus: 250000 };
     ['dewi', 'rina', 'fajar', 'siska', 'bagus'].forEach((k) => {
       const u = DB.get('SELECT * FROM users WHERE id=?', [U[k]]);
       ins('payroll_lines', { run_id: run, user_id: u.id, base: u.base_salary, allowance: u.allowance, overtime: 0, pph21: pph[k], net: u.base_salary + u.allowance - pph[k] });
@@ -290,7 +343,7 @@
     // this month's routine costs
     NK.acc.post({ date: curM + '-01', ref: 'MEM/' + curM + '/001', description: 'Beban sewa kantor ' + F.bulanTahun(curM), source: 'manual', manual: 1, lines: [{ account: '5-2000', debit: 8500000 }, { account: '1-1500', credit: 8500000 }] });
     NK.acc.post({ date: curM + '-05' > T ? T : curM + '-05', ref: 'BK/' + curM + '/012', description: 'Listrik, internet & telepon', source: 'kas', lines: [{ account: '5-3000', debit: 2100000 }, { account: '1-1200', credit: 2100000 }] });
-    NK.acc.post({ date: T, ref: 'PPh21 ' + lastM, description: 'Setor PPh 21 masa ' + F.bulanTahun(lastM), source: 'pajak', lines: [{ account: '2-1400', debit: 2150000 }, { account: '1-1200', credit: 2150000 }] });
+    NK.acc.post({ date: T, ref: 'PPh21 ' + lastM, description: 'Setor PPh 21 masa ' + F.bulanTahun(lastM), source: 'pajak', lines: [{ account: '2-1400', debit: pphTotal }, { account: '1-1200', credit: pphTotal }] });
     for (let i = 0; i < 6; i++) DB.run('INSERT OR IGNORE INTO periods(month,closed,closed_at,closed_by) VALUES(?,?,?,?)', [F.addMonths(openDate, i).slice(0, 7), i < 5 ? 1 : 0, i < 5 ? now : null, i < 5 ? 'Siska Maharani' : null]);
     DB.run('INSERT OR IGNORE INTO periods(month,closed) VALUES(?,0)', [curM]);
     // payroll draft this month
@@ -303,8 +356,8 @@
 
     // taxes
     const mDue = (ym, day) => F.addMonths(ym + '-01', 1).slice(0, 8) + F.pad(day);
-    ins('tax_obligations', { name: 'PPh 21 karyawan (5 staf)', period: lastM, due_pay: mDue(lastM, 15), due_file: mDue(lastM, 20), amount: 2150000, status: 'disetor', paid_date: T });
-    ins('tax_obligations', { name: 'PPh 21 karyawan (5 staf)', period: curM, due_pay: mDue(curM, 15), due_file: mDue(curM, 20), amount: 2150000, status: 'terjadwal' });
+    ins('tax_obligations', { name: 'PPh 21 karyawan (5 staf)', period: lastM, due_pay: mDue(lastM, 15), due_file: mDue(lastM, 20), amount: pphTotal, status: 'disetor', paid_date: T });
+    ins('tax_obligations', { name: 'PPh 21 karyawan (5 staf)', period: curM, due_pay: mDue(curM, 15), due_file: mDue(curM, 20), amount: pphTotal, status: 'terjadwal' });
     ins('tax_obligations', { name: 'PPh 25 angsuran notaris', period: curM, due_pay: mDue(curM, 15), due_file: mDue(curM, 20), amount: 3600000, status: 'terjadwal' });
     ins('tax_obligations', { name: 'SPT Tahunan PPh orang pribadi', period: String(Y), due_pay: (Y + 1) + '-03-31', due_file: (Y + 1) + '-03-31', amount: 0, status: 'terjadwal', notes: 'Draf dari laporan laba rugi' });
 

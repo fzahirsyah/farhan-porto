@@ -31,7 +31,7 @@ Desktop scenes use sticky viewports and reversible scroll progress. On smaller s
 | Pradi | `projects/pradi/index.html` | Existing medical-practice landing and interactive demo. |
 | Accu-Z | `projects/accuz/index.html` | Supplied browser accounting application. |
 | Event Spotlight | `projects/eventspotlight/index.html` | Launcher for ERP, admin, shop, crew, partner and booth. |
-| NotaKris | `projects/notakris/index.html` | Office and client-portal launcher; phases 0–2 checkpoint. |
+| NotaKris | `projects/notakris/index.html` | Version 1.2 (all modules, phases 0–12): office suite and client portal, synced across tabs. |
 
 Browser storage, SQLite/WASM and app-specific browser APIs can behave differently under `file://`. Static hosting is the recommended way to explore every demo. Demos retain their supplied application logic and bundled libraries; integration changes are limited to HTML return-link wrappers and the shared return guard.
 

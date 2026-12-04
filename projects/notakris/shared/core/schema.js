@@ -3,7 +3,7 @@
 (function () {
   const NK = (window.NK = window.NK || {});
 
-  NK.SCHEMA_VERSION = 1;
+  NK.SCHEMA_VERSION = 3;
 
   NK.SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
   active INTEGER DEFAULT 1, perm_override TEXT DEFAULT '{}',      -- JSON {perm: true|false}
   screened_date TEXT, confidentiality_signed INTEGER DEFAULT 0,
   base_salary INTEGER DEFAULT 0, allowance INTEGER DEFAULT 0, leave_quota INTEGER DEFAULT 12,
-  created_at TEXT
+  created_at TEXT, nik TEXT, npwp TEXT, ptkp TEXT DEFAULT 'TK/0'
 );
 CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, name TEXT NOT NULL, color TEXT, kind TEXT DEFAULT 'ruang', active INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS counters (key TEXT PRIMARY KEY, value INTEGER NOT NULL);
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS companies (
   id INTEGER PRIMARY KEY AUTOINCREMENT, client_id INTEGER REFERENCES clients(id),
   name TEXT NOT NULL, form TEXT DEFAULT 'PT', sk_no TEXT, founded_date TEXT, director TEXT, director_email TEXT,
   fy_end TEXT DEFAULT '12-31', kbli_version TEXT DEFAULT '2020', kbli_codes TEXT, purpose_change_needed INTEGER DEFAULT 0,
-  modal_dasar INTEGER, modal_disetor INTEGER, address TEXT, notes TEXT, created_at TEXT
+  modal_dasar INTEGER, modal_disetor INTEGER, address TEXT, notes TEXT, created_at TEXT, details TEXT DEFAULT '{}'
 );
 CREATE TABLE IF NOT EXISTS beneficial_owners (
   id INTEGER PRIMARY KEY AUTOINCREMENT, company_id INTEGER REFERENCES companies(id) ON DELETE CASCADE,
@@ -87,6 +87,7 @@ CREATE TABLE IF NOT EXISTS documents (
   name TEXT, filename TEXT, mime TEXT, size INTEGER, data BLOB,
   uploaded_by TEXT, uploaded_at TEXT, status TEXT DEFAULT 'diterima', ocr_json TEXT, note TEXT
 );
+CREATE TABLE IF NOT EXISTS akta_templates (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT NOT NULL, kind TEXT DEFAULT 'akta', nature TEXT, services TEXT, action TEXT, paper TEXT DEFAULT '{}', fields TEXT DEFAULT '[]', body TEXT, builtin INTEGER DEFAULT 0, active INTEGER DEFAULT 1, updated_at TEXT, updated_by TEXT);
 CREATE TABLE IF NOT EXISTS ahu_prep (id INTEGER PRIMARY KEY AUTOINCREMENT, job_id INTEGER UNIQUE, deed_data TEXT DEFAULT '{}', entry_data TEXT DEFAULT '{}', status TEXT DEFAULT 'draft', checked_at TEXT, entered_at TEXT);
 
 -- ===== Deeds, repertorium, klapper, archive =====
@@ -123,14 +124,15 @@ CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, clien
 
 -- ===== Sales: quotation -> invoice -> payment -> receipt =====
 CREATE TABLE IF NOT EXISTS quotations (id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT UNIQUE, date TEXT, client_id INTEGER REFERENCES clients(id), job_id INTEGER, title TEXT, valid_until TEXT, status TEXT DEFAULT 'draft', notes TEXT, invoice_id INTEGER, created_at TEXT);
-CREATE TABLE IF NOT EXISTS quotation_items (id INTEGER PRIMARY KEY AUTOINCREMENT, quotation_id INTEGER REFERENCES quotations(id) ON DELETE CASCADE, description TEXT, qty REAL DEFAULT 1, price INTEGER, account_code TEXT);
+CREATE TABLE IF NOT EXISTS quotation_items (id INTEGER PRIMARY KEY AUTOINCREMENT, quotation_id INTEGER REFERENCES quotations(id) ON DELETE CASCADE, description TEXT, qty REAL DEFAULT 1, price INTEGER, account_code TEXT, partner_service_id INTEGER);
 CREATE TABLE IF NOT EXISTS invoices (id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT UNIQUE, date TEXT, due_date TEXT, client_id INTEGER REFERENCES clients(id), job_id INTEGER, quotation_id INTEGER, client_po_ref TEXT, status TEXT DEFAULT 'terbit', notes TEXT, entry_id INTEGER, created_at TEXT);
-CREATE TABLE IF NOT EXISTS invoice_items (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER REFERENCES invoices(id) ON DELETE CASCADE, description TEXT, qty REAL DEFAULT 1, price INTEGER, account_code TEXT);
-CREATE TABLE IF NOT EXISTS payments (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER REFERENCES invoices(id), date TEXT, amount INTEGER, method TEXT, proof_document_id INTEGER, status TEXT DEFAULT 'terverifikasi', source TEXT DEFAULT 'kantor', entry_id INTEGER, note TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS invoice_items (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER REFERENCES invoices(id) ON DELETE CASCADE, description TEXT, qty REAL DEFAULT 1, price INTEGER, account_code TEXT, partner_service_id INTEGER, partner_po_id INTEGER);
+CREATE TABLE IF NOT EXISTS payments (id INTEGER PRIMARY KEY AUTOINCREMENT, invoice_id INTEGER REFERENCES invoices(id), date TEXT, amount INTEGER, method TEXT, proof_document_id INTEGER, status TEXT DEFAULT 'terverifikasi', source TEXT DEFAULT 'kantor', entry_id INTEGER, note TEXT, created_at TEXT, bank_account_id INTEGER, trust_account_id INTEGER);
 CREATE TABLE IF NOT EXISTS receipts (id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT UNIQUE, date TEXT, payment_id INTEGER, client_id INTEGER, received_from TEXT, amount INTEGER, description TEXT, method TEXT, meterai INTEGER DEFAULT 0, created_at TEXT);
 
 -- ===== Purchasing =====
-CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, address TEXT, phone TEXT, email TEXT, npwp TEXT, bank TEXT, notes TEXT);
+CREATE TABLE IF NOT EXISTS vendors (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, address TEXT, phone TEXT, email TEXT, npwp TEXT, bank TEXT, notes TEXT, category TEXT, website TEXT, renewal_date TEXT, renewal_note TEXT, is_partner INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS partner_services (id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_id INTEGER REFERENCES vendors(id), name TEXT NOT NULL, description TEXT, unit TEXT, price INTEGER, cost INTEGER, account_code TEXT DEFAULT '4-3000', active INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS purchase_orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT UNIQUE, date TEXT, vendor_id INTEGER REFERENCES vendors(id),
   status TEXT DEFAULT 'draft',                                     -- draft | menunggu | disetujui | diterima | dibayar | batal
@@ -143,7 +145,7 @@ CREATE TABLE IF NOT EXISTS po_items (id INTEGER PRIMARY KEY AUTOINCREMENT, po_id
 CREATE TABLE IF NOT EXISTS accounts (code TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, client_fund INTEGER DEFAULT 0, note TEXT, active INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS journal_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT NOT NULL, ref TEXT, description TEXT, source TEXT, source_id INTEGER, manual INTEGER DEFAULT 0, created_by TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS journal_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, entry_id INTEGER REFERENCES journal_entries(id) ON DELETE CASCADE, account_code TEXT REFERENCES accounts(code), debit INTEGER DEFAULT 0, credit INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS bank_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, number TEXT, account_code TEXT REFERENCES accounts(code), kind TEXT);
+CREATE TABLE IF NOT EXISTS bank_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, number TEXT, account_code TEXT REFERENCES accounts(code), kind TEXT, bank_name TEXT, holder TEXT, branch TEXT, active INTEGER DEFAULT 1, invoice_default INTEGER DEFAULT 0, notes TEXT);
 CREATE TABLE IF NOT EXISTS bank_transactions (id INTEGER PRIMARY KEY AUTOINCREMENT, bank_account_id INTEGER, date TEXT, description TEXT, amount_in INTEGER DEFAULT 0, amount_out INTEGER DEFAULT 0, matched_entry_id INTEGER, imported_at TEXT);
 CREATE TABLE IF NOT EXISTS periods (month TEXT PRIMARY KEY, closed INTEGER DEFAULT 0, closed_at TEXT, closed_by TEXT);
 CREATE TABLE IF NOT EXISTS tax_obligations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, period TEXT, due_pay TEXT, due_file TEXT, amount INTEGER, status TEXT DEFAULT 'terjadwal', paid_date TEXT, filed_date TEXT, notes TEXT);
@@ -161,7 +163,17 @@ CREATE INDEX IF NOT EXISTS ix_log_at ON activity_log(at);
 `;
 
   // version -> SQL to upgrade from the previous version
-  NK.MIGRATIONS = {};
+  NK.MIGRATIONS = {
+    2: "ALTER TABLE users ADD COLUMN nik TEXT; ALTER TABLE users ADD COLUMN npwp TEXT; ALTER TABLE users ADD COLUMN ptkp TEXT DEFAULT 'TK/0';",
+    3: `CREATE TABLE IF NOT EXISTS akta_templates (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT UNIQUE, name TEXT NOT NULL, kind TEXT DEFAULT 'akta', nature TEXT, services TEXT, action TEXT, paper TEXT DEFAULT '{}', fields TEXT DEFAULT '[]', body TEXT, builtin INTEGER DEFAULT 0, active INTEGER DEFAULT 1, updated_at TEXT, updated_by TEXT);
+      CREATE TABLE IF NOT EXISTS partner_services (id INTEGER PRIMARY KEY AUTOINCREMENT, vendor_id INTEGER REFERENCES vendors(id), name TEXT NOT NULL, description TEXT, unit TEXT, price INTEGER, cost INTEGER, account_code TEXT DEFAULT '4-3000', active INTEGER DEFAULT 1);
+      ALTER TABLE companies ADD COLUMN details TEXT DEFAULT '{}';
+      ALTER TABLE bank_accounts ADD COLUMN bank_name TEXT; ALTER TABLE bank_accounts ADD COLUMN holder TEXT; ALTER TABLE bank_accounts ADD COLUMN branch TEXT;
+      ALTER TABLE bank_accounts ADD COLUMN active INTEGER DEFAULT 1; ALTER TABLE bank_accounts ADD COLUMN invoice_default INTEGER DEFAULT 0; ALTER TABLE bank_accounts ADD COLUMN notes TEXT;
+      ALTER TABLE vendors ADD COLUMN category TEXT; ALTER TABLE vendors ADD COLUMN website TEXT; ALTER TABLE vendors ADD COLUMN renewal_date TEXT; ALTER TABLE vendors ADD COLUMN renewal_note TEXT; ALTER TABLE vendors ADD COLUMN is_partner INTEGER DEFAULT 0;
+      ALTER TABLE payments ADD COLUMN bank_account_id INTEGER; ALTER TABLE payments ADD COLUMN trust_account_id INTEGER;
+      ALTER TABLE quotation_items ADD COLUMN partner_service_id INTEGER; ALTER TABLE invoice_items ADD COLUMN partner_service_id INTEGER; ALTER TABLE invoice_items ADD COLUMN partner_po_id INTEGER;`
+  };
 
   // Human-readable labels for the table browser
   NK.TABLE_LABELS = {
@@ -169,7 +181,7 @@ CREATE INDEX IF NOT EXISTS ix_log_at ON activity_log(at);
     activity_log: 'Log aktivitas', notifications: 'Notifikasi', outbox: 'Outbox email', portal_codes: 'Kode masuk portal',
     clients: 'Klien', sanctions: 'Daftar sanksi/DTTOT', ltkm: 'Draf LTKM', companies: 'Perseroan', beneficial_owners: 'Pemilik manfaat',
     annual_reports: 'Laporan tahunan PT', services: 'Layanan', jobs: 'Pekerjaan', job_steps: 'Tahap pekerjaan', job_checklist: 'Checklist dokumen',
-    documents: 'Dokumen', ahu_prep: 'Persiapan AHU', deeds: 'Akta', deed_parties: 'Penghadap', ppat_details: 'Detail akta PPAT',
+    documents: 'Dokumen', ahu_prep: 'Persiapan AHU', akta_templates: 'Templat akta', partner_services: 'Layanan mitra', deeds: 'Akta', deed_parties: 'Penghadap', ppat_details: 'Detail akta PPAT',
     archive: 'Arsip protokol', appointments: 'Janji temu', leaves: 'Cuti', attendance: 'Kehadiran', trainings: 'Pelatihan',
     payroll_runs: 'Periode gaji', payroll_lines: 'Rincian gaji', messages: 'Pesan portal', quotations: 'Penawaran', quotation_items: 'Item penawaran',
     invoices: 'Invoice', invoice_items: 'Item invoice', payments: 'Pembayaran', receipts: 'Kwitansi', vendors: 'Vendor',

@@ -18,7 +18,7 @@
     ['4-4000', 'Legalisasi & waarmerking', 'pendapatan'], ['4-9000', 'Pendapatan lain-lain', 'pendapatan'],
     ['5-1000', 'Gaji & tunjangan staf', 'beban'], ['5-2000', 'Sewa kantor', 'beban'], ['5-3000', 'Listrik, internet & telepon', 'beban'],
     ['5-4000', 'ATK & cetak akta', 'beban'], ['5-5000', 'Iuran organisasi & pelatihan', 'beban'], ['5-6000', 'Transport & pengurusan', 'beban'],
-    ['5-7000', 'Penyusutan', 'beban'], ['5-8000', 'Langganan software', 'beban'], ['5-9000', 'Beban lain-lain', 'beban']
+    ['5-6500', 'Biaya layanan mitra', 'beban', 0, 'Biaya virtual office, website, dll. yang dijual kembali ke klien'], ['5-7000', 'Penyusutan', 'beban'], ['5-8000', 'Langganan software', 'beban'], ['5-9000', 'Beban lain-lain', 'beban']
   ];
 
   const ROOMS = [['R1', 'Ruang Tanda Tangan 1', '#2f5fa8', 'ruang'], ['R2', 'Ruang Tanda Tangan 2', '#2f7d5b', 'ruang'], ['RR', 'Ruang Rapat', '#b8892f', 'ruang'], ['LK', 'Luar kantor', '#8a8e99', 'luar']];
@@ -34,7 +34,9 @@
     ['PT-UBAH', 'Perubahan data / anggaran dasar PT', 'N', 3000000, 10,
       ['Dokumen diterima', 'Draft akta', 'Penandatanganan akta', 'Pemberitahuan/persetujuan Kemenkum', 'Selesai'],
       [['Risalah RUPS / keputusan sirkuler', 1, 1, 0], ['KTP pengurus baru', 1, 1, 1], ['Data pemilik manfaat terbaru', 1, 1, 0], ['Bukti laporan tahunan terakhir', 1, 1, 0]]],
-    ['CV', 'Pendirian CV', 'N', 2500000, 10, ['Dokumen diterima', 'Draft akta', 'Penandatanganan akta', 'Pendaftaran SABU', 'Selesai'], [['KTP semua sekutu', 1, 1, 1], ['NPWP semua sekutu', 1, 1, 0], ['Usulan nama CV', 1, 1, 0]]],
+    ['CV', 'Pendirian CV', 'N', 2500000, 10, ['Dokumen diterima', 'Draft akta', 'Penandatanganan akta', 'Pendaftaran SABU (maks. 60 hari)', 'NPWP badan & NIB', 'Selesai'], [['KTP semua sekutu', 1, 1, 1], ['NPWP semua sekutu', 1, 1, 0], ['Usulan nama CV', 1, 1, 0], ['Bidang usaha (KBLI 2025)', 1, 1, 0], ['Surat pernyataan pemilik manfaat', 1, 1, 0]]],
+    ['FIRMA', 'Pendirian Firma', 'N', 2500000, 10, ['Dokumen diterima', 'Draft akta', 'Penandatanganan akta', 'Pendaftaran SABU (maks. 60 hari)', 'NPWP badan & NIB', 'Selesai'], [['KTP semua sekutu', 1, 1, 1], ['NPWP semua sekutu', 1, 1, 0], ['Usulan nama Firma', 1, 1, 0], ['Bidang usaha (KBLI 2025)', 1, 1, 0], ['Surat pernyataan pemilik manfaat', 1, 1, 0]]],
+    ['PT-PRG', 'Pendirian PT Perorangan (pengurusan SABH)', 'U', 1500000, 5, ['Data diterima', 'Pengecekan & pemesanan nama', 'Pengisian pernyataan pendirian di SABH', 'Sertifikat pendaftaran terbit', 'NPWP badan & NIB', 'Selesai'], [['KTP pendiri', 1, 1, 1], ['NPWP pendiri', 1, 1, 0], ['Usulan nama PT', 1, 1, 0], ['Bidang usaha (KBLI 2025)', 1, 1, 0], ['Alamat domisili usaha', 1, 1, 0]]],
     ['YYS', 'Pendirian Yayasan', 'N', 4000000, 14, ['Dokumen diterima', 'Draft akta', 'Penandatanganan akta', 'Pengesahan Kemenkum', 'Selesai'], [['KTP pendiri & pengurus', 1, 1, 1], ['Usulan nama yayasan', 1, 1, 0]]],
     ['WASIAT', 'Akta wasiat', 'N', 1500000, 7, ['Konsultasi', 'Penandatanganan akta', 'Lapor Daftar Pusat Wasiat', 'Selesai'], [['KTP pemberi wasiat', 1, 1, 1]]],
     ['KUASA', 'Akta kuasa menjual', 'N', 1000000, 5, ['Dokumen diterima', 'Penandatanganan akta', 'Selesai'], [['KTP para pihak', 1, 1, 1], ['Sertipikat (salinan)', 1, 1, 0]]],
@@ -53,11 +55,13 @@
     opt = opt || {};
     ACCOUNTS.forEach(([code, name, type, cf, note]) => DB.insert('accounts', { code, name, type, client_fund: cf || 0, note: note || null }));
     ROOMS.forEach(([code, name, color, kind]) => DB.insert('rooms', { code, name, color, kind }));
-    DB.insert('bank_accounts', { name: 'Kas kecil', number: '-', account_code: '1-1100', kind: 'kas' });
-    DB.insert('bank_accounts', { name: opt.bankOps || 'Bank operasional', number: opt.bankOpsNo || '-', account_code: '1-1200', kind: 'operasional' });
+    DB.insert('bank_accounts', { name: 'Kas kecil', number: '-', account_code: '1-1100', kind: 'kas', bank_name: 'Kas' });
+    DB.insert('bank_accounts', { name: opt.bankOps || 'Bank operasional', number: opt.bankOpsNo || '-', account_code: '1-1200', kind: 'operasional', invoice_default: 1 });
     DB.insert('bank_accounts', { name: opt.bankTrust || 'Rekening titipan klien', number: opt.bankTrustNo || '-', account_code: '1-1300', kind: 'titipan' });
     SERVICES.forEach(([code, name, category, fee, sla, steps, checklist]) =>
       DB.insert('services', { code, name, category, default_fee: fee, sla_days: sla, steps: JSON.stringify(steps), checklist: JSON.stringify(checklist) }));
+    if (NK.tpl) NK.tpl.seed(DB);
+    DB.setSetting('data_version', '3');
     [['jam_buka', '08:00'], ['jam_tutup', '16:00'], ['batas_meterai', '5000000'], ['tarif_meterai', '10000'], ['mode', opt.mode || 'kosong'], ['kota_default', opt.city || '']]
       .forEach(([k, v]) => DB.setSetting(k, v));
     [['CONTOH — Nama Terduga A', '0000000000000001', 'DTTOT (contoh)'], ['CONTOH — Organisasi B', '', 'Daftar pendanaan proliferasi (contoh)']]
@@ -72,6 +76,18 @@
   NK.seed = NK.seed || {};
   NK.seed.ACCOUNTS = ACCOUNTS; NK.seed.SERVICES = SERVICES;
   NK.seed.base = base;
+  /* Bring an older database's data up to date (templates, accounts, services). Runs inside DB.write. */
+  NK.seed.upgrade = function (DB) {
+    const v = Number(DB.setting('data_version', '1')) || 1; if (v >= 3) return false;
+    if (NK.tpl) NK.tpl.seed(DB);
+    ACCOUNTS.forEach(([code, name, type, cf, note]) => { if (!DB.val('SELECT 1 FROM accounts WHERE code=?', [code])) DB.insert('accounts', { code, name, type, client_fund: cf || 0, note: note || null }); });
+    SERVICES.forEach(([code, name, category, fee, sla, steps, checklist]) => { if (!DB.val('SELECT 1 FROM services WHERE code=?', [code])) DB.insert('services', { code, name, category, default_fee: fee, sla_days: sla, steps: JSON.stringify(steps), checklist: JSON.stringify(checklist) }); });
+    if (!DB.val('SELECT 1 FROM bank_accounts WHERE invoice_default=1')) DB.run("UPDATE bank_accounts SET invoice_default=1 WHERE id=(SELECT id FROM bank_accounts WHERE kind='operasional' ORDER BY id LIMIT 1)");
+    const o = DB.get('SELECT * FROM office WHERE id=1');
+    if (o && o.bank_name) DB.run("UPDATE bank_accounts SET bank_name=COALESCE(bank_name,?), number=CASE WHEN number IS NULL OR number='-' THEN ? ELSE number END, holder=COALESCE(holder,?) WHERE invoice_default=1", [o.bank_name, o.bank_acc || '-', o.bank_holder || o.notary_name]);
+    DB.setSetting('data_version', '3'); DB.log('memperbarui data ke versi 3', 'settings', null, 'templat akta, layanan PT Perorangan/Firma, akun layanan mitra');
+    return true;
+  };
   NK.seed.empty = function (DB, form) {
     base(DB, {
       mode: 'kosong', city: form.city,

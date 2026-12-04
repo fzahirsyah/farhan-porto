@@ -24,6 +24,9 @@
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     bell: '<path d="M18 16v-5a6 6 0 10-12 0v5l-2 2h16z"/><path d="M10 21h4"/>',
     log: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'
   };
   const icon = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k] || ''}</svg>`;
@@ -87,8 +90,14 @@
       <div class="notice warn">Pastikan Anda membuka file ini di <b>Google Chrome</b> (atau Edge) dan folder <code>shared/</code> tidak dipindah dari samping folder <code>notaris/</code>.</div></div></div>`;
   }
 
+  let upgrading = false;
   function route() {
     if (NK.db.state !== 'ready') return renderSetup();
+    if (!upgrading && Number(NK.db.setting('data_version', '1')) < 3) {
+      upgrading = true;
+      NK.db.write('pembaruan data aplikasi', () => NK.seed.upgrade(NK.db)).catch((e) => console.error(e)).then(() => { upgrading = false; route(); });
+      return;
+    }
     if (!NK.auth.loadSession()) return renderLogin();
     current = parseHash();
     if (!routes[current.id]) current.id = 'dashboard';
@@ -163,6 +172,9 @@
       <div class="users-grid">${users.map((u) => `<div class="user-card" data-u="${u.id}"><span class="avatar" style="background:${u.color}">${esc(F.initials(u.name))}</span><b>${esc(u.short || u.name)}</b><div class="small muted">${esc(u.title || NK.auth.ROLES[u.role].label)}</div>${pins[u.short] ? `<div class="tiny muted" style="margin-top:4px">PIN demo: ${pins[u.short]}</div>` : ''}</div>`).join('')}</div>
       <p class="small muted" style="text-align:center;margin-top:20px">Portal klien dibuka dari <b>klien/index.html</b> di tab lain.</p></div></div>`;
     $$('[data-u]').forEach((c) => (c.onclick = () => pinPrompt(users.find((u) => u.id === Number(c.dataset.u)))));
+    // after "Kunci layar" / auto-lock, go straight to the PIN pad of the user who was signed in
+    const lastId = Number(sessionStorage.getItem('nk-last-user') || 0); sessionStorage.removeItem('nk-last-user');
+    const lastU = lastId && users.find((u) => u.id === lastId); if (lastU) pinPrompt(lastU);
   }
   function pinPrompt(u) {
     let pin = '';
@@ -199,18 +211,21 @@
         <nav id="nav"></nav>
         <div class="me">${NK.ui.avatar(s.name, s.color)}<div><b>${esc(s.short || s.name)}</b>${esc(s.title || NK.auth.ROLES[s.role].label)}</div></div></aside>
       <div class="main">
-        <div class="topbar"><span class="crumb" id="crumb"></span><span class="spacer"></span>
+        <div class="topbar"><button class="icon-btn nav-toggle" id="tbMenu" title="Menu" aria-label="Buka menu" aria-controls="nav" aria-expanded="false">${icon('menu')}</button><span class="crumb" id="crumb"></span><span class="spacer"></span>
+          <button class="search-btn" id="tbSearch" title="Cari cepat (Ctrl+K)">${icon('search')}<span>Cari klien, pekerjaan, menu…</span><kbd>Ctrl K</kbd></button>
           <span class="sync" id="sync" title="Status sinkron dengan tab lain"><span class="dot"></span><span id="syncTxt">Tersinkron</span></span>
           ${NK.auth.can('outbox') ? `<button class="icon-btn" style="position:relative" title="Outbox email (simulasi)" id="tbOutbox">${icon('mail')}<span class="badge-n hidden" id="cntOutbox"></span></button>` : ''}
           <button class="icon-btn" style="position:relative" title="Notifikasi" id="tbBell" data-popbtn>${icon('bell')}<span class="badge-n hidden" id="cntBell"></span></button>
           <button class="btn sm" id="tbUser" data-popbtn>${esc(s.short || s.name)} ▾</button></div>
-        <div class="content" id="content"></div></div></div>`;
+        <div class="content" id="content"></div></div><div class="nav-scrim" id="navScrim"></div></div>`;
     $('#tbUser').onclick = (e) => NK.ui.popMenu(e.currentTarget, [
+      { label: 'Kunci layar', onClick: () => NK.extras.lock() },
       { label: 'Ganti pengguna', onClick: () => { NK.auth.logout(); route(); } },
       { label: 'Keluar', onClick: () => { NK.auth.logout(); route(); } }]);
     $('#tbBell').onclick = (e) => bellMenu(e.currentTarget);
     if ($('#tbOutbox')) $('#tbOutbox').onclick = () => (location.hash = '#/outbox');
     renderNav(); renderRoute(); refreshChrome();
+    if (NK.extras) NK.extras.onShell();
   }
 
   function renderNav() {
@@ -226,6 +241,7 @@
   }
 
   function renderRoute() {
+    NK.app.pageDirty = false; pendingRemote = false;
     const r = routes[current.id];
     if (!r || (r.perm && !NK.auth.can(r.perm))) {
       $('#content').innerHTML = `<div class="phase card"><h2>Tidak ada akses</h2><p class="muted">Peran Anda tidak memiliki izin untuk modul ini. Minta notaris mengubah hak akses di Pengaturan → Pengguna.</p></div>`;
@@ -237,6 +253,7 @@
     pendingRemote = false;
     try { r.render(el, current.param, r); }
     catch (e) { console.error(e); el.innerHTML = `<div class="notice err">Terjadi kesalahan saat menampilkan halaman: ${esc(e.message)}</div>`; }
+    if (NK.extras) NK.extras.onRoute(current.id);
   }
 
   function refreshChrome() {
@@ -274,7 +291,7 @@
     refreshChrome();
     if (msg.remote) {
       toast((msg.who === 'klien' ? 'Klien' : msg.by) + ': ' + msg.label);
-      if (NK.ui.drawer.isOpen() && NK.ui.drawer.dirty) {
+      if ((NK.ui.drawer.isOpen() && NK.ui.drawer.dirty) || NK.app.pageDirty) {
         if (!pendingRemote) {
           pendingRemote = true;
           const ban = document.createElement('div'); ban.className = 'refresh-banner';
@@ -287,7 +304,7 @@
   }
   // Re-render the current page, keeping scroll position.
   function refresh() {
-    const y = window.scrollY; renderRoute(); window.scrollTo(0, y);
+    const y = window.scrollY; NK.app.quiet = true; renderRoute(); NK.app.quiet = false; window.scrollTo(0, y);
   }
 
   // Page header helper used by modules
@@ -296,5 +313,6 @@
   }
 
   NK.app = { register, routes, boot, route, refresh, refreshChrome, renderNav, pageHead, icon, go: (h) => (location.hash = h) };
+  window.addEventListener('unhandledrejection', (e) => { const m = e.reason && e.reason.message; if (m && NK.ui) NK.ui.toast(m, 'err'); });
   document.addEventListener('DOMContentLoaded', boot);
 })();

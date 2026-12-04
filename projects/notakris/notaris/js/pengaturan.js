@@ -1,14 +1,19 @@
 /* NotaKris — Pengaturan: office profile, users & permissions, rooms, services, numbering, database tools. */
 (function () {
   const NK = window.NK; const F = NK.fmt; const { esc, tag, toast, $ } = NK.ui; const DB = NK.db;
-  const TABS = [['kantor', 'Profil kantor'], ['pengguna', 'Pengguna & hak akses'], ['ruangan', 'Ruangan'], ['layanan', 'Layanan & templat'], ['penomoran', 'Penomoran'], ['database', 'Database']];
+  const TABS = [['kantor', 'Profil kantor'], ['pengguna', 'Pengguna & hak akses'], ['ruangan', 'Ruangan'], ['layanan', 'Layanan & templat'], ['templat', 'Templat akta'], ['penomoran', 'Penomoran'], ['database', 'Database']];
   const CAT = { N: 'Notaris', P: 'PPAT', U: 'Pengurusan', K: 'Keuangan' };
 
   function render(el, param) {
     const tab = TABS.find((t) => t[0] === param) ? param : 'kantor';
     el.innerHTML = NK.app.pageHead('Pengaturan', 'Profil kantor, pengguna, data master, dan alat database.') + '<div class="tabs" id="setTabs"></div><div id="setBody"></div>';
     NK.ui.tabs($('#setTabs'), TABS.map(([id, label]) => ({ id, label })), tab, (id) => (location.hash = '#/pengaturan/' + id));
-    ({ kantor, pengguna, ruangan, layanan, penomoran, database })[tab]($('#setBody'));
+    ({ kantor, pengguna, ruangan, layanan, templat, penomoran, database })[tab]($('#setBody'));
+  }
+
+  function templat(b) {
+    b.innerHTML = '<div class="notice info" style="margin:14px 0">Templat akta & dokumen dipakai di Studio Akta. Klik baris untuk mengubah isi, kolom isian, kertas, dan margin. Templat bawaan bisa diubah dan dikembalikan.</div><div id="tplBox"></div>';
+    NK.akta.listTemplates($('#tplBox'));
   }
 
   // ---------- office ----------
@@ -20,17 +25,19 @@
     { name: 'sk_no', label: 'Nomor SK pengangkatan' }, { name: 'wilayah', label: 'Wilayah jabatan' }, { name: 'npwp', label: 'NPWP' },
     { section: 'Kontak' },
     { name: 'address', label: 'Alamat', full: true }, { name: 'city', label: 'Kota' }, { name: 'phone', label: 'Telepon' }, { name: 'email', label: 'Email', type: 'email' },
-    { section: 'Pembayaran (tampil di invoice)' },
+    { section: 'Pembayaran (cadangan — utamanya diatur di Akuntansi → Rekening bank)' },
     { name: 'bank_name', label: 'Bank' }, { name: 'bank_acc', label: 'Nomor rekening' }, { name: 'bank_holder', label: 'Atas nama' }, { name: 'va_no', label: 'Nomor virtual account (opsional)' }
   ];
   const OPS_FIELDS = [
     { section: 'Operasional' },
     { name: 'jam_buka', label: 'Jam buka', type: 'time' }, { name: 'jam_tutup', label: 'Jam tutup', type: 'time' },
-    { name: 'batas_meterai', label: 'Batas bea meterai kwitansi', type: 'money', help: 'Kwitansi di atas nilai ini ditandai perlu e-meterai' }, { name: 'tarif_meterai', label: 'Tarif meterai', type: 'money' }
+    { name: 'batas_meterai', label: 'Batas bea meterai kwitansi', type: 'money', help: 'Kwitansi di atas nilai ini ditandai perlu e-meterai' }, { name: 'tarif_meterai', label: 'Tarif meterai', type: 'money' },
+    { name: 'kertas_dokumen', label: 'Kertas invoice/penawaran/PO', type: 'select', options: [['A4', 'A4 (210 × 297 mm)'], ['F4', 'F4 (215 × 330 mm)']] },
+    { name: 'kertas_kwitansi', label: 'Kertas kwitansi', type: 'select', options: [['A5L', 'Setengah A4 melintang'], ['A4', 'A4'], ['F4', 'F4']] }
   ];
   function kantor(el) {
     const o = DB.get('SELECT * FROM office WHERE id=1') || {};
-    const ops = { jam_buka: DB.setting('jam_buka', '08:00'), jam_tutup: DB.setting('jam_tutup', '16:00'), batas_meterai: Number(DB.setting('batas_meterai', 5000000)), tarif_meterai: Number(DB.setting('tarif_meterai', 10000)) };
+    const ops = { jam_buka: DB.setting('jam_buka', '08:00'), jam_tutup: DB.setting('jam_tutup', '16:00'), batas_meterai: Number(DB.setting('batas_meterai', 5000000)), tarif_meterai: Number(DB.setting('tarif_meterai', 10000)), kertas_dokumen: DB.setting('kertas_dokumen', 'A4'), kertas_kwitansi: DB.setting('kertas_kwitansi', 'A5L') };
     const can = NK.auth.can('pengaturan');
     el.innerHTML = `<div class="card" style="max-width:860px"><div id="offForm">${NK.ui.formHTML(OFFICE_FIELDS.concat(OPS_FIELDS), Object.assign({}, o, ops))}</div>
       <div class="row" style="margin-top:16px">${can ? '<button class="btn primary" id="offSave">Simpan</button>' : '<span class="small muted">Hanya notaris yang dapat mengubah profil kantor.</span>'}</div></div>`;
@@ -230,6 +237,7 @@
           <button class="btn" id="dbDemo">✨ Ganti dengan data demo baru</button>
           <button class="btn danger" id="dbReset">Hapus semua data</button>` : '<span class="small muted">Hanya notaris yang dapat mengunduh, memulihkan, atau menghapus database.</span>'}
         </div><p class="small muted" style="margin-top:10px">File .sqlite bisa dibuka dengan DB Browser for SQLite atau alat SQLite lain.</p></div></div>
+      ${NK.extras ? NK.extras.securityCardHTML() : ''}
       <div class="card" style="margin-top:16px"><div class="card-h"><h3>Penjelajah tabel</h3><span class="hint">hanya baca</span></div>
         <div class="row" style="margin-bottom:12px"><select class="input" id="tblSel" style="max-width:340px">${tables.map((t) => `<option value="${t}" ${t === browseTable ? 'selected' : ''}>${esc(NK.TABLE_LABELS[t] || t)} (${t}) — ${counts[t]}</option>`).join('')}</select></div>
         <div id="tblView"></div></div>
@@ -237,11 +245,13 @@
         <textarea class="input sql-box" id="sqlIn" placeholder="SELECT name, risk_level FROM clients WHERE pep=1">SELECT a.code, a.name, SUM(l.debit) debit, SUM(l.credit) kredit FROM accounts a JOIN journal_lines l ON l.account_code=a.code GROUP BY a.code</textarea>
         <div class="row" style="margin:10px 0"><button class="btn primary sm" id="sqlRun">Jalankan</button><span class="small muted" id="sqlMsg"></span></div><div id="sqlOut"></div></div>`;
     showTable(browseTable);
+    if (NK.extras) NK.extras.bindSecurityCard();
     $('#tblSel').onchange = (e) => { browseTable = e.target.value; showTable(browseTable); };
     if (canDb) {
       $('#dbDl').onclick = () => {
         const name = 'notakris_' + (mode === 'demo' ? 'demo_' : '') + F.today() + '.sqlite';
         NK.exp.saveBlob(new Blob([DB.exportBytes()], { type: 'application/x-sqlite3' }), name); toast('Database diunduh: ' + name, 'ok');
+        if (NK.extras) NK.extras.markBackup().catch(() => {});
       };
       $('#dbUp').onclick = () => $('#dbFile').click();
       $('#dbFile').onchange = async (e) => {

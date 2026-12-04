@@ -217,5 +217,6 @@
     return tag(n + ' hari lagi');
   };
 
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || $('.modal.open')) return; if (drawer.isOpen()) { closePops(); drawer.close(); } });
   NK.ui = { $, $$, toast, drawer, confirm: confirmBox, tabs, formHTML, readForm, validate, bindMoney, dataTable, exportMenu, popMenu, closePops, tag, avatar, empty, dueTag, esc };
 })();

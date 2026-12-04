@@ -3,3 +3,7 @@ Pustaka open source yang disertakan (dimuat lokal, tanpa instalasi):
 - SheetJS Community Edition 0.18.5 (Excel) — Apache License 2.0 — https://github.com/SheetJS/sheetjs
 - jsPDF 2.5.1 (PDF) — MIT License — https://github.com/parallax/jsPDF
 - jsPDF-AutoTable 3.8.2 (tabel PDF) — MIT License — https://github.com/simonbengtsson/jsPDF-AutoTable
+
+
+Tesseract.js 5.1.1 — Apache License 2.0 — https://github.com/naptha/tesseract.js
+(Tidak disertakan dalam zip; dimuat dari cdn.jsdelivr.net hanya saat fitur baca KTP dipakai.)

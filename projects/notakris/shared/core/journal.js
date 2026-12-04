@@ -72,18 +72,26 @@
     const sp = invoiceSplit(p.invoice_id, paymentId);
     const toFund = Math.min(p.amount, Math.max(0, sp.fundDue));
     const toOps = p.amount - toFund;
-    const cashAcc = p.method === 'Tunai' ? A.KAS : A.BANK_OPS;
+    const acc = (id) => (id ? NK.db.val('SELECT account_code FROM bank_accounts WHERE id=?', [id]) : null);
+    const cashAcc = acc(p.bank_account_id) || (p.method === 'Tunai' ? A.KAS : defaultBank('operasional') || A.BANK_OPS);
+    const trustAcc = acc(p.trust_account_id) || defaultBank('titipan') || A.BANK_TITIPAN;
     const id = post({ date: p.date, ref: inv.no, description: 'Pembayaran ' + inv.no, source: 'payment', source_id: paymentId,
-      lines: [{ account: A.BANK_TITIPAN, debit: toFund }, { account: cashAcc, debit: toOps }, { account: A.PIUTANG, credit: p.amount }] });
+      lines: [{ account: trustAcc, debit: toFund }, { account: cashAcc, debit: toOps }, { account: A.PIUTANG, credit: p.amount }] });
     NK.db.run('UPDATE payments SET entry_id=? WHERE id=?', [id, paymentId]);
     return id;
   }
 
+  // Default bank account (GL code) of a kind: the invoice default for operasional, otherwise the first active one.
+  function defaultBank(kind) {
+    return NK.db.val("SELECT account_code FROM bank_accounts WHERE kind=? AND COALESCE(active,1)=1 ORDER BY COALESCE(invoice_default,0) DESC, id LIMIT 1", [kind]);
+  }
   // Client money paid out to the tax office / ministry
   function postDeposit(o) {
     return post({ date: o.date, ref: o.ref, description: o.description, source: 'setoran', source_id: o.source_id || null,
-      lines: [{ account: o.account || A.TITIPAN_PAJAK, debit: o.amount }, { account: A.BANK_TITIPAN, credit: o.amount }] });
+      lines: [{ account: o.account || A.TITIPAN_PAJAK, debit: o.amount }, { account: o.bank || defaultBank('titipan') || A.BANK_TITIPAN, credit: o.amount }] });
   }
+  // Sum of all client-fund bank accounts
+  function trustBalance() { return NK.db.all("SELECT code FROM accounts WHERE client_fund=1 AND type='aset'").reduce((s, a) => s + accountBalance(a.code), 0); }
 
   function poTotal(poId) { return Math.round(NK.db.val('SELECT COALESCE(SUM(qty*price),0) FROM po_items WHERE po_id=?', [poId])); }
   function postPOReceived(poId, date) {
@@ -93,10 +101,10 @@
     NK.db.run('UPDATE purchase_orders SET received_entry_id=? WHERE id=?', [id, poId]);
     return id;
   }
-  function postPOPaid(poId, date) {
+  function postPOPaid(poId, date, bankCode) {
     const po = NK.db.get('SELECT * FROM purchase_orders WHERE id=?', [poId]);
     const id = post({ date, ref: po.no, description: 'Pembayaran vendor ' + po.no, source: 'po-bayar', source_id: poId,
-      lines: [{ account: A.UTANG_USAHA, debit: poTotal(poId) }, { account: A.BANK_OPS, credit: poTotal(poId) }] });
+      lines: [{ account: A.UTANG_USAHA, debit: poTotal(poId) }, { account: bankCode || defaultBank('operasional') || A.BANK_OPS, credit: poTotal(poId) }] });
     NK.db.run('UPDATE purchase_orders SET paid_entry_id=? WHERE id=?', [id, poId]);
     return id;
   }
@@ -106,7 +114,7 @@
     const run = NK.db.get('SELECT * FROM payroll_runs WHERE id=?', [runId]);
     const t = NK.db.get('SELECT SUM(base+allowance+overtime) g, SUM(pph21) t, SUM(net) n FROM payroll_lines WHERE run_id=?', [runId]);
     const id = post({ date, ref: 'GAJI ' + run.period, description: 'Gaji karyawan ' + NK.fmt.bulanTahun(run.period), source: 'gaji', source_id: runId,
-      lines: [{ account: A.GAJI, debit: t.g }, { account: A.BANK_OPS, credit: t.n }, { account: A.UTANG_PPH21, credit: t.t }] });
+      lines: [{ account: A.GAJI, debit: t.g }, { account: defaultBank('operasional') || A.BANK_OPS, credit: t.n }, { account: A.UTANG_PPH21, credit: t.t }] });
     NK.db.run("UPDATE payroll_runs SET entry_id=?, status='diposting', posted_at=? WHERE id=?", [id, NK.fmt.nowStamp(), runId]);
     return id;
   }
@@ -138,5 +146,5 @@
     return { total, paid, due: total - paid };
   }
 
-  NK.acc = { A, isClientFund, post, removeBySource, postInvoice, invoiceSplit, postPayment, postDeposit, postPOReceived, postPOPaid, poTotal, postPayroll, balances, accountBalance, trialOk, receivable, periodClosed };
+  NK.acc = { A, defaultBank, trustBalance, isClientFund, post, removeBySource, postInvoice, invoiceSplit, postPayment, postDeposit, postPOReceived, postPOPaid, poTotal, postPayroll, balances, accountBalance, trialOk, receivable, periodClosed };
 })();

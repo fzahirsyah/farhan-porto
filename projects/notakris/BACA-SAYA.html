@@ -17,11 +17,11 @@ body{background:#f5f3ef}
 code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12.5px}
 table.tbl td,table.tbl th{font-size:13px}
 </style>
-<script defer src="../portfolio-return-guard.js"></script></head>
+</head>
 <body>
 <div class="wrap">
   <img src="assets/logo-plum.png" alt="NotaKris" style="width:240px">
-  <p class="muted">Aplikasi kantor Notaris & PPAT · versi checkpoint 1 (Fase 0–2)</p>
+  <p class="muted">Aplikasi kantor Notaris & PPAT · versi 1.2 — semua modul (Fase 0–13)</p>
 
   <div class="notice info" style="margin-top:16px">Tidak perlu instalasi. Cukup buka file HTML dengan <b>Google Chrome</b> atau <b>Microsoft Edge</b> versi terbaru.</div>
 
@@ -49,7 +49,62 @@ table.tbl td,table.tbl th{font-size:13px}
   <ol>
     <li>Di tab kantor, masuk sebagai Anindya. Di tab klien, klik <b>Kirim sinyal uji ke kantor</b> → lonceng notifikasi di tab kantor bertambah dan muncul pemberitahuan.</li>
     <li>Di tab kantor, buka <b>Pengaturan → Pengguna</b> dan tambah pengguna → daftar aktivitas di tab klien langsung berubah.</li>
+    <li>Di tab kantor kedua (masuk sebagai Dewi, PIN 1111), buka <b>Pekerjaan</b>. Di tab pertama, buka sebuah pekerjaan dan klik <b>Tandai selesai</b> pada tahapnya → papan di tab kedua ikut berubah.</li>
+    <li>Kirim pesan di <b>Pesan Portal</b>, catat akta di <b>Studio Akta</b>, atau tandai laporan di <b>Repertorium</b> → tab lain langsung menampilkan perubahan.</li>
   </ol>
+
+  <h2>Coba Portal Klien (data demo)</h2>
+  <ol>
+    <li>Di tab <code>klien/index.html</code>, masukkan email <b>kevin.lazuardi@arunika.id</b> lalu klik <b>Kirim kode masuk</b>.</li>
+    <li>Di tab kantor, buka <b>Outbox email</b> — kode 6 digit tampil besar di email teratas. Ketik kode itu di portal.</li>
+    <li>Di portal: lihat tahap pendirian PT, unggah dokumen (foto KTP bisa dibaca otomatis bila ada internet), buat janji temu, unggah bukti transfer, dan kirim pesan.</li>
+    <li>Di kantor: dokumen muncul di <b>Klien → Dokumen</b> untuk diverifikasi, bukti transfer di <b>Penawaran & Tagihan → Pembayaran</b> (verifikasi → kwitansi otomatis), janji temu di <b>Kalender</b> berlabel PORTAL.</li>
+    <li>Klien lain untuk dicoba: <b>maya.kartika@gmail.com</b> (punya penawaran yang bisa disetujui dari portal).</li>
+  </ol>
+
+  <h2>Baru di versi 1.2</h2>
+  <ul>
+    <li><b>Cari cepat</b>: tekan <code>Ctrl K</code> (Mac: <code>⌘ K</code>) atau <code>/</code>, atau klik kotak cari di atas. Cari klien (nama, NIK, email), pekerjaan, badan usaha, invoice, penawaran, PO, akta, dan menu. Pilih dengan ↑ ↓ lalu Enter. Hasil mengikuti hak akses pengguna.</li>
+    <li><b>Tampilan HP & tablet</b>: menu samping kini tersembunyi di balik tombol ☰ dan tertutup otomatis setelah memilih menu; kartu ringkasan tampil dua kolom.</li>
+    <li><b>Seret kartu pekerjaan</b> di Pekerjaan → Papan ke kolom tahap lain. Pindah ke <i>Selesai</i> meminta konfirmasi. Tombol ‹ › tetap tersedia.</li>
+    <li><b>Kunci layar</b>: menu nama pengguna → <i>Kunci layar</i>, dan kunci otomatis bila tidak ada aktivitas (bawaan 15 menit; ubah atau matikan di Pengaturan → Database → Keamanan & cadangan). Setelah terkunci, langsung muncul PIN pengguna yang sama. Formulir yang belum disimpan tidak dibuang.</li>
+    <li><b>Pengingat cadangan</b>: untuk data kantor (bukan demo), notaris diingatkan bila cadangan .sqlite terakhir lebih dari 7 hari, dengan tombol unduh satu klik.</li>
+    <li><b>Animasi & aksesibilitas</b>: transisi halaman halus, garis fokus yang jelas saat memakai keyboard, dan animasi otomatis dikurangi bila sistem meminta <i>reduce motion</i>.</li>
+  </ul>
+
+  <h2>Baru di versi 1.1</h2>
+  <ul>
+    <li><b>Pratinjau kertas asli</b>: akta tampil per halaman F4 (215 × 330 mm), dokumen bisnis per halaman A4, kwitansi setengah A4 melintang. Pilih tampilan <i>Lebar / 100% / 2 halaman</i>. <b>PDF</b> dibuat dari halaman yang sama, jadi isi tiap halaman identik dengan pratinjau. Ukuran kertas dokumen diatur di Pengaturan → Profil kantor.</li>
+    <li><b>Templat akta kustom</b> (Studio Akta → Templat, atau Pengaturan → Templat akta): tulis isi akta sendiri dengan kolom isian <code>{{nama}}</code>, filter <code>{{modal|rupiah}}</code>, hitungan <code>{{= a / b | angka}}</code>, daftar <code>{{#each sekutu}}…{{/each}}</code>, kondisi <code>{{#if …}}</code>, dan bagian standar <code>{{>pembuka}}</code> <code>{{>penghadap}}</code> <code>{{>penutup}}</code>. Atur kertas, margin, ukuran huruf, garis pengisi. Templat bawaan bisa diubah lalu dikembalikan; templat bisa diekspor/impor sebagai JSON.</li>
+    <li><b>Buat badan usaha</b> (Register Kepatuhan atau Pekerjaan → <i>+ Badan usaha</i>): wizard PT, PT Perorangan, CV, dan Firma dengan pemeriksaan aturan dasar, lalu otomatis membuat klien, register, calon pemilik manfaat, pekerjaan, draf penawaran, dan membuka templat yang sesuai. Persiapan AHU kini punya isian khusus PT Perorangan (SABH) dan CV/Firma (SABU).</li>
+    <li><b>Rekening bank</b> (Akuntansi → Rekening bank): tambah rekening operasional, titipan klien, atau kas — akun buku besar dibuat otomatis, bisa dengan saldo awal. Saat mencatat pembayaran, pilih rekening penerima; rekening utama tampil di invoice dan Portal Klien.</li>
+    <li><b>Vendor & layanan mitra</b> (Purchase Order → Vendor / Layanan mitra): kategori vendor (website & hosting, virtual office, ATK, dll.), pengingat perpanjangan langganan, dan layanan mitra (virtual office, website, email bisnis) yang bisa ditambahkan ke penawaran klien lalu dipesan ke mitra lewat PO.</li>
+  </ul>
+
+  <h2>Isi aplikasi</h2>
+  <table class="tbl" style="background:#fff;border-radius:10px;overflow:hidden">
+    <thead><tr><th>Menu</th><th>Fungsi utama</th></tr></thead>
+    <tbody>
+      <tr><td>Dasbor</td><td>Tenggat (pekerjaan, SABH 30 hari, pajak, LTKM, cuti), janji hari ini, hal yang perlu perhatian, aktivitas terbaru.</td></tr>
+      <tr><td>Register Kepatuhan PT</td><td>Laporan tahunan per Permenkum 49/2025 (RUPS ≤ 6 bulan, akta, SABH ≤ 30 hari), dokumen pemilik manfaat, KBLI 2025, pekerjaan RUPS massal, pengingat email, impor Excel.</td></tr>
+      <tr><td>Persiapan AHU</td><td>Data akta vs. isian AHU berdampingan, tombol salin, deteksi selisih, pemeriksaan modal/saham/KBLI/batas waktu.</td></tr>
+      <tr><td>Klien & PMPJ</td><td>Penilaian risiko, PEP & EDD, skrining daftar sanksi, dokumen identitas, draf LTKM (3 hari kerja), akses portal.</td></tr>
+      <tr><td>Pekerjaan</td><td>Papan tahapan, penugasan dengan batas beban & saran staf, tahap yang terlihat klien, checklist dokumen.</td></tr>
+      <tr><td>Kalender & Ruangan</td><td>Tampilan mingguan, cegah bentrok ruangan/staf/cuti, pengingat via Outbox.</td></tr>
+      <tr><td>Pesan Portal</td><td>Percakapan langsung dengan klien.</td></tr>
+      <tr><td>Studio Akta</td><td>Templat akta (pendirian PT, RUPS tahunan, perubahan direksi, kuasa menjual), terbilang otomatis, garis pengisi, unduh Word, catat ke repertorium.</td></tr>
+      <tr><td>Repertorium & Laporan</td><td>Repertorium, klapper A–Z, laporan bulanan Notaris (MPD) & PPAT dengan NIHIL, register laporan wasiat.</td></tr>
+      <tr><td>Arsip Protokol</td><td>Indeks minuta, lokasi fisik, pindaian, paket serah terima, penanda protokol ≥ 25 tahun.</td></tr>
+      <tr><td>Penawaran & Tagihan</td><td>Penawaran → invoice → pembayaran (termasuk bukti transfer dari portal) → kwitansi dengan e-meterai di atas Rp 5 juta; dana titipan BPHTB/PPh/PNBP terpisah dengan kontrol rekonsiliasi; PDF siap kirim.</td></tr>
+      <tr><td>Purchase Order</td><td>Vendor, PO dengan persetujuan notaris, penerimaan barang & pembayaran dijurnal otomatis.</td></tr>
+      <tr><td>Akuntansi</td><td>Laba rugi, neraca, neraca saldo, tren 12 bulan, buku besar, jurnal manual, impor mutasi bank & pencocokan, tutup buku per bulan, daftar akun.</td></tr>
+      <tr><td>Pajak Kantor</td><td>Kalender PPh 21/PPh 25/SPT, catat setor & lapor, rekap PPh 21 per karyawan, draf data SPT Tahunan.</td></tr>
+      <tr><td>Karyawan</td><td>Tim & beban kerja, kehadiran, cuti dengan persetujuan, penggajian dengan PPh 21 TER & slip gaji, pelatihan & skrining PMPJ.</td></tr>
+      <tr><td>Absen & Cuti Saya</td><td>Untuk setiap staf: absen masuk/pulang, ajukan cuti, lihat slip gaji.</td></tr>
+      <tr><td>Outbox, Notifikasi, Log, Pengaturan</td><td>Email simulasi, pemberitahuan, jejak audit semua perubahan, profil kantor, pengguna & hak akses, ruangan, templat layanan, penomoran, database.</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:8px">Semua tabel bisa diunduh sebagai CSV, Excel, atau PDF. Tekan <b>Esc</b> untuk menutup panel samping.</p>
 
   <h2>Data & cadangan</h2>
   <ul>
@@ -62,7 +117,9 @@ table.tbl td,table.tbl th{font-size:13px}
   <h2>Batasan penting</h2>
   <div class="notice warn">Ini versi demo yang berjalan sepenuhnya di satu browser. Aplikasi kantor dan portal klien berbagi <b>satu database di komputer yang sama</b>, sehingga orang yang membuka alat pengembang browser dapat melihat seluruh data. Untuk dipakai klien sungguhan dari HP mereka sendiri, aplikasi perlu dipindahkan ke server dengan login yang aman.</div>
   <ul style="margin-top:10px">
-    <li>Integrasi AHU, OSS, Coretax, payment gateway, e-meterai, dan daftar sanksi resmi disimulasikan.</li>
+    <li>Integrasi AHU, OSS, Coretax, payment gateway, e-meterai, dan daftar sanksi resmi disimulasikan (tidak ada API publik / perlu kontrak resmi).</li>
+    <li>Pembacaan KTP memakai Tesseract.js yang dimuat dari internet saat pertama dipakai (± 4 MB); tanpa internet, klien cukup mengunggah fotonya.</li>
+    <li>PPh 21 memakai tarif TER (PMK 168/2023) tanpa koreksi Desember; laporan pajak & SPT tetap perlu diperiksa konsultan pajak.</li>
     <li>Diuji di Chromium (Chrome/Edge). Browser lain belum didukung untuk komunikasi antar-tab dari file lokal.</li>
     <li>Font memakai Google Fonts bila ada internet; tanpa internet tampilan memakai font sistem.</li>
   </ul>
@@ -74,16 +131,18 @@ table.tbl td,table.tbl th{font-size:13px}
       <tr><td>0</td><td>Uji teknis: SQLite lokal, penyimpanan bersama, kunci tulis, komunikasi antar-tab</td><td><span class="tag g">selesai</span></td></tr>
       <tr><td>1</td><td>Database: 48 tabel, data kosong & demo, simpan otomatis, unduh/pulihkan .sqlite, sinkron</td><td><span class="tag g">selesai</span></td></tr>
       <tr><td>2</td><td>Kerangka aplikasi kantor: login PIN, peran & hak akses, dasbor, outbox, notifikasi, log aktivitas, pengaturan, ekspor CSV/Excel/PDF</td><td><span class="tag g">selesai</span></td></tr>
-      <tr><td>3</td><td>Klien & PMPJ, Pekerjaan & penugasan, Kalender & ruangan, Pesan portal</td><td><span class="tag">berikutnya</span></td></tr>
-      <tr><td>4</td><td>Register kepatuhan PT, Persiapan AHU, Studio akta, Repertorium & laporan, Arsip protokol</td><td><span class="tag">rencana</span></td></tr>
-      <tr><td>5</td><td>Penawaran → invoice → kwitansi, Purchase order, Akuntansi, Pajak, Karyawan & gaji</td><td><span class="tag">rencana</span></td></tr>
-      <tr><td>6</td><td>Portal klien lengkap (login kode email, status, dokumen + baca KTP, janji temu, tagihan, pesan)</td><td><span class="tag">rencana</span></td></tr>
-      <tr><td>7</td><td>Pengujian menyeluruh & penyempurnaan</td><td><span class="tag">rencana</span></td></tr>
+      <tr><td>3</td><td>Klien & PMPJ, Pekerjaan & penugasan, Kalender & ruangan, Pesan portal</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>4</td><td>Register kepatuhan PT, Persiapan AHU, Studio akta, Repertorium & laporan, Arsip protokol</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>5</td><td>Penawaran → invoice → kwitansi, Purchase order, Akuntansi, Pajak, Karyawan & gaji</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>6</td><td>Portal klien lengkap (login kode email, status, dokumen + baca KTP, janji temu, tagihan, pesan)</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>7</td><td>Pengujian menyeluruh & penyempurnaan</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>8–12</td><td>Kertas & PDF sesuai pratinjau, templat akta kustom, PT Perorangan / CV / Firma, rekening bank, vendor & layanan mitra</td><td><span class="tag g">selesai</span></td></tr>
+      <tr><td>13</td><td>Cari cepat (Ctrl K), tampilan HP, seret kartu pekerjaan, kunci layar otomatis, pengingat cadangan, animasi & aksesibilitas</td><td><span class="tag g">selesai</span></td></tr>
     </tbody>
   </table>
 
   <h2>Pustaka open source yang disertakan</h2>
-  <p class="small">sql.js (MIT), SheetJS Community Edition (Apache 2.0), jsPDF (MIT), jsPDF-AutoTable (MIT). Rincian di <code>shared/lib/LISENSI.txt</code>.</p>
+  <p class="small">sql.js (MIT), SheetJS Community Edition (Apache 2.0), jsPDF (MIT), jsPDF-AutoTable (MIT); Tesseract.js (Apache 2.0) dimuat dari CDN bila diperlukan. Rincian di <code>shared/lib/LISENSI.txt</code>.</p>
 </div>
 </body>
 </html>

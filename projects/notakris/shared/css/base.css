@@ -138,3 +138,60 @@ textarea.input{min-height:80px;resize:vertical}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g21{grid-template-columns:1fr}}
 @media (max-width:700px){.g2,.g4{grid-template-columns:1fr}.form{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
 @media print{.no-print{display:none!important}}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+/* ---------- printable documents ---------- */
+.docview{position:fixed;inset:0;background:rgba(40,30,38,.55);z-index:60;overflow:auto;display:none;padding:0 16px 40px}
+.docview.open{display:block}
+.dv-wrap{max-width:1000px;margin:0 auto}
+.dv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:12px 0;color:#fff}
+.docview .pv-bar{color:#fff}.docview .pv-bar .muted{color:#eadfe7}
+/* business sheets (sizes in pt/mm so preview = PDF) */
+.sheet.biz .dv-head{display:flex;justify-content:space-between;gap:6mm;border-bottom:.6mm solid var(--plum);padding-bottom:3mm;margin-bottom:5mm;font-size:8.5pt;color:#555}
+.sheet.biz .dv-name{font-size:12pt;color:#1d1a20}
+.sheet.biz .dv-title{text-align:right}.sheet.biz .dv-title b{font-size:17pt;color:var(--plum);letter-spacing:.3mm}.sheet.biz .dv-title div{font-family:'Courier New',Courier,monospace;font-size:9.5pt;color:#1d1a20}
+.sheet.biz .dv-cont{font-family:Arial,Helvetica,sans-serif!important;font-size:8pt!important;color:#777!important}
+.sheet.biz .dv-meta{display:flex;justify-content:space-between;gap:6mm;margin-bottom:5mm}
+.sheet.biz .dv-meta table td{padding:.5mm 0 .5mm 5mm;text-align:right}.sheet.biz .dv-meta table td:first-child{color:#777}
+.sheet.biz .dv-lbl{font-size:7.5pt;text-transform:uppercase;letter-spacing:.2mm;color:#777;margin-bottom:1mm}
+.sheet.biz .dv-items{width:100%;border-collapse:collapse;table-layout:fixed}
+.sheet.biz .dv-items th{background:#f4ecf2;color:#4a2c43;text-align:left;padding:2mm;font-size:8.5pt}
+.sheet.biz .dv-items td{padding:2mm;border-bottom:.25mm solid #e6e6e6;vertical-align:top;word-wrap:break-word}
+.sheet.biz .num{text-align:right;white-space:nowrap}
+.sheet.biz .dv-tot{margin:2mm 0 0 auto;border-collapse:collapse;min-width:45%}.sheet.biz .dv-tot td{padding:1.2mm 2mm;text-align:right}.sheet.biz .dv-tot td:last-child{width:35%;white-space:nowrap}
+.sheet.biz .dv-tot tr.b td{font-weight:700;font-size:11pt;border-top:.5mm solid #1d1a20}
+.sheet.biz .dv-words{margin-top:3mm;font-size:9.5pt}
+.sheet.biz .dv-foot{display:flex;justify-content:space-between;gap:8mm;margin-top:7mm;align-items:flex-start}
+.sheet.biz .dv-notes{font-size:8.5pt;color:#555;max-width:58%}.sheet.biz .dv-notes div{margin-bottom:1mm}
+.sheet.biz .dv-sign{min-width:55mm}.sheet.biz .dv-space{height:18mm}
+.sheet.biz .dv-meterai{width:24mm;height:15mm;border:.3mm dashed #999;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7pt;color:#777;margin:2mm 0}
+.sheet.biz .dv-kw{width:100%;font-size:11pt;border-collapse:collapse}.sheet.biz .dv-kw td{padding:2mm 1.5mm;vertical-align:top}.sheet.biz .dv-kw td:first-child{width:40mm;color:#555}.sheet.biz .dv-kw td:nth-child(2){width:3mm}
+.sheet.biz .dv-wordsbox{background:#f6ecd6;padding:.5mm 2mm}
+.sheet.biz .dv-amount{font-size:16pt;font-weight:700;background:#f4ecf2;padding:3mm 5mm;display:inline-block;margin-bottom:2mm}
+.sheet .dv-stamp{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-16deg);font-size:46pt;font-weight:900;color:rgba(47,125,91,.2);border:1.5mm solid rgba(47,125,91,.2);padding:1mm 7mm;border-radius:3mm;pointer-events:none;font-family:Arial,sans-serif}
+@media print{body.dv-open>*:not(.docview){display:none!important}body.dv-open .docview{position:static;background:none;padding:0;display:block}.dv-bar{display:none}@page{margin:0}}
+/* line-item editor */
+.items-ed td{padding:4px}.items-ed input,.items-ed select{width:100%;padding:6px 8px;font-size:13px}
+.items-ed .del{border:0;background:none;color:var(--muted);font-size:16px}
+.tot{display:grid;grid-template-columns:1fr auto;gap:4px 16px;max-width:340px;margin-left:auto;font-size:13px}.tot b{text-align:right}.tot .big{font-size:16px}
+.tbl tr.warn td{background:#fff8ec}
+.dv-bar .btn:not(.primary){color:var(--ink)}
+/* ---------- paper viewer ---------- */
+.pv-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:6px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--plum);color:#fff}
+.pv-pages{display:flex;flex-direction:column;align-items:center;gap:6px;background:#e6e1db;border-radius:12px;padding:14px 12px;overflow:auto}
+.pv-pages.two{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pv-slot{position:relative;flex:none}
+.pv-slot .sheet{transform-origin:top left;position:absolute;top:0;left:0}
+.pv-n{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:10.5px;color:var(--muted)}
+.sheet{background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);box-sizing:border-box;position:relative;overflow:hidden;color:#111}
+.sheet-c{height:100%;overflow:hidden;position:relative}
+.sheet.deed .dl{white-space:pre;overflow:hidden}
+.sheet.deed .dl.c{text-align:center;font-weight:700}
+.sheet .pgno{position:absolute;left:0;right:0;text-align:center;font-family:'Courier New',Courier,monospace;font-size:10pt;color:#333}
+.sheet.biz{font-family:Arial,Helvetica,'Liberation Sans',sans-serif;font-size:10pt;line-height:1.35}
+.docview .pv-pages{background:none;padding:0}
+@media print{body.dv-open .pv-bar{display:none}.pv-pages{background:none;padding:0;display:block}.pv-slot{width:auto!important;height:auto!important;page-break-after:always}.pv-slot .sheet{position:static;transform:none!important;box-shadow:none}.pv-n{display:none}}
+.sheet.biz .dv-items th.num{text-align:right}
+.menu-pop{z-index:65!important}
